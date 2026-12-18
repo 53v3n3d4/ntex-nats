@@ -25,11 +25,10 @@ impl<T: NatsResponseError<()>> From<T> for NatsResponse {
 
 impl<St> NatsResponseError<St> for Infallible {
     fn error_response(&self, _: &St) -> NatsResponse {
-        match *self {} // Unreachable at runtime
+        match *self {}
     }
 }
 
-// For Json<T> extraction failures (returns 400 Bad Request)
 impl<St> NatsResponseError<St> for serde_json::Error {
     fn status_code(&self) -> StatusCode {
         StatusCode::BAD_REQUEST

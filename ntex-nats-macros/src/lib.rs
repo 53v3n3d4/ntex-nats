@@ -29,12 +29,12 @@ pub fn subject(attr: TokenStream, item: TokenStream) -> TokenStream {
             #func
         }
 
-        impl<St: 'static> ntex_nats::endpoint::NatsEndpoint<St> for #name
+        impl<St: 'static> ntex_nats::__private::NatsEndpoint<St> for #name
         where
-            #(#arg_types: ntex_nats::request::FromRequest<St> + 'static,)*
+            #(#arg_types: ntex_nats::__private::FromRequest<St> + 'static,)*
         {
-            fn into_factories(self) -> Vec<Box<dyn ntex_nats::service::NatsServiceFactory<St>>> {
-                vec![Box::new(ntex_nats::service::HandlerEntry::new(
+            fn into_factories(self) -> Vec<Box<dyn ntex_nats::__private::NatsServiceFactory<St>>> {
+                vec![Box::new(ntex_nats::__private::HandlerEntry::new(
                     #subject_lit.to_string(),
                     Self::#name,
                 ))]

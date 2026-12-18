@@ -17,12 +17,7 @@ type NatsPipeline = Rc<Pipeline<NatsRequest, NatsResponse, ()>>;
 ///
 /// ```rust,no_run
 /// use ntex::http::StatusCode;
-/// use ntex_nats::app::App;
-/// use ntex_nats::error::NatsResponseError;
-/// use ntex_nats::request::NatsRequest;
-/// use ntex_nats::response::NatsResponse;
-/// use ntex_nats::server::Server;
-/// use ntex_nats_macros::subject;
+/// use ntex_nats::{App, NatsRequest, NatsResponse, NatsResponseError, Server, subject};
 /// use tokio_util::sync::CancellationToken;
 ///
 /// # #[derive(Debug)]

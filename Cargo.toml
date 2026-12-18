@@ -9,7 +9,7 @@ members = [
 ntex-nats-macros = { path = "ntex-nats-macros" }
 
 async-nats = { version = "0.53.0", default-features = false }
-ntex = "4.12.0"
+ntex = "4.13.1"
 # ntex = { path = "../ntex/ntex" }
 
 bytes = "1.12.2"

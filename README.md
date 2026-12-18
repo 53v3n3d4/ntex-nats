@@ -2,8 +2,10 @@
 
 <p align="left">
     <a href="https://github.com/53v3n3d4/ntex-nats/actions/workflows/ci.yml"><img src="https://github.com/53v3n3d4/ntex-nats/actions/workflows/ci.yml/badge.svg" alt="build status"></a>
-    <a href="https://nats.io/download/"><img src="https://img.shields.io/badge/nats_server->= 2.15.3-green" alt="nats compatibility"></a>
-    <a href="https://rust-lang.org/"><img src="https://img.shields.io/badge/rust-version->= 1.98-yellow" alt="rust compatibility"></a>
+    <a href="https://nats.io/download/"><img src="https://img.shields.io/badge/nats_server- 2.15.3-green" alt="nats compatibility"></a>
+    <a href="https://github.com/nats-io/nats.rs"><img src="https://img.shields.io/badge/async-nats- 0.53.0-green" alt="async-nats compatibility"></a>
+    <a href="https://rust-lang.org/"><img src="https://img.shields.io/badge/rustc- 1.98-yellow" alt="rust compatibility"></a>
+    <a href="https://github.com/ntex-rs/ntex"><img src="https://img.shields.io/badge/ntex- 4.13.1-yellow" alt="ntex compatibility"></a>
 </p>
 
 A NATS server runner built on `ntex-service` and `async-nats`. It subscribes to NATS queue groups to handle incoming requests and publish replies, bringing an `ntex`-style API (`App`, `Scope`, `#[subject]`, middleware, extractors, and `AppState`) to NATS services.
@@ -15,7 +17,7 @@ Add `ntex-nats` to your `Cargo.toml`:
 ```toml
 [dependencies]
 async-nats = "0.53.0"
-ntex = "4.12.0"
+ntex = "4.13.1"
 
 ntex-nats = { git = "https://github.com/53v3n3d4/ntex-nats.git" }
 serde = { version = "1.0", features = ["derive"] }
@@ -26,12 +28,7 @@ tokio-util = "0.7.20"
 
 ```rust
 use std::convert::Infallible;
-use ntex_nats::app::App;
-use ntex_nats::request::{FromRequest, NatsRequest};
-use ntex_nats::response::NatsResponse;
-use ntex_nats::scope::scope;
-use ntex_nats::server::Server;
-use ntex_nats::types::Json;
+use ntex_nats::{App, FromRequest, Json, NatsRequest, NatsResponse, Server, scope};
 use serde::{Deserialize, Serialize};
 use tokio_util::sync::CancellationToken;
 

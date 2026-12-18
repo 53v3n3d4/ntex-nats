@@ -9,43 +9,6 @@ pub struct NatsResponse {
     pub payload: Bytes,
 }
 
-// impl NatsResponse {
-//     pub fn build(status: StatusCode, payload: impl Into<Bytes>) -> Self {
-//         Self {
-//             status,
-//             headers: None,
-//             payload: payload.into(),
-//         }
-//     }
-
-//     pub fn ok(payload: impl Into<Bytes>) -> Self {
-//         Self {
-//             status: StatusCode::OK,
-//             headers: None,
-//             payload: payload.into(),
-//         }
-//     }
-
-//     pub fn header<K: IntoHeaderName, V: IntoHeaderValue>(
-//         mut self,
-//         key: K,
-//         value: V,
-//     ) -> Self {
-//         let headers = self.headers.get_or_insert_with(HeaderMap::new);
-//         headers.insert(key, value);
-//         self
-//     }
-
-//     pub fn headers(mut self, new_headers: HeaderMap) -> Self {
-//         let headers = self.headers.get_or_insert_with(HeaderMap::new);
-//         for (k, values) in new_headers.iter() {
-//             for v in values {
-//                 headers.append(k.clone(), v.clone());
-//             }
-//         }
-//         self
-//     }
-// }
 impl NatsResponse {
     pub fn new(status: StatusCode) -> Self {
         Self {
@@ -155,7 +118,7 @@ impl From<&'static str> for NatsResponse {
 
 impl From<()> for NatsResponse {
     fn from(_: ()) -> Self {
-        NatsResponse::Ok() // Empty 200 OK response
+        NatsResponse::Ok()
     }
 }
 

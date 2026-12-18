@@ -1,9 +1,4 @@
-use ntex_nats::app::App;
-use ntex_nats::request::{FromRequest, NatsRequest};
-use ntex_nats::response::NatsResponse;
-use ntex_nats::scope::scope;
-use ntex_nats::server::Server;
-use ntex_nats::types::Json;
+use ntex_nats::{App, FromRequest, Json, NatsRequest, NatsResponse, Server, scope};
 use serde::{Deserialize, Serialize};
 use std::convert::Infallible;
 use tokio_util::sync::CancellationToken;

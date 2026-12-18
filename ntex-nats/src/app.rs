@@ -11,11 +11,7 @@ use std::rc::Rc;
 ///
 /// ```rust
 /// use ntex::http::StatusCode;
-/// use ntex_nats::app::App;
-/// use ntex_nats::error::NatsResponseError;
-/// use ntex_nats::request::NatsRequest;
-/// use ntex_nats::response::NatsResponse;
-/// use ntex_nats_macros::subject;
+/// use ntex_nats::{App, NatsRequest, NatsResponse, NatsResponseError, subject};
 ///
 /// #[derive(Debug)]
 /// struct MyError;
