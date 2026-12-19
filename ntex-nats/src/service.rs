@@ -129,3 +129,89 @@ where
         self.handler.clone().into_service()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::response::NatsResponse;
+    use crate::tests::test_utils::mock_request;
+    use crate::types::Json;
+
+    use bytes::Bytes;
+    use ntex::http::StatusCode;
+    use ntex::service::Pipeline;
+    use serde::{Deserialize, Serialize};
+
+    #[derive(Debug, PartialEq, Serialize, Deserialize)]
+    struct Item {
+        name: String,
+    }
+
+    #[ntex::test]
+    async fn test_handler_service_zero_args() {
+        async fn ping() -> NatsResponse {
+            NatsResponse::Ok().body("pong")
+        }
+
+        let entry = HandlerEntry::<_, ()>::new("sys.ping".to_string(), ping);
+        assert_eq!(NatsServiceFactory::<()>::subject(&entry), "sys.ping");
+
+        let svc = Pipeline::new((), NatsServiceFactory::<()>::create_service(&entry));
+        let res = svc.call(mock_request(Bytes::new()).await).await.unwrap();
+
+        assert_eq!(res.status(), StatusCode::OK);
+        assert_eq!(res.payload, Bytes::from_static(b"pong"));
+    }
+
+    #[ntex::test]
+    async fn test_handler_service_multiple_extractors_and_state() {
+        #[derive(Clone)]
+        struct AppState;
+
+        async fn greet(
+            req: NatsRequest,
+            Json(item): Json<Item>,
+            bytes: Bytes,
+        ) -> NatsResponse {
+            assert_eq!(req.message.subject.as_str(), "test.subject");
+            assert!(!bytes.is_empty());
+            NatsResponse::Ok().body(format!("hello {}", item.name))
+        }
+
+        let entry = HandlerEntry::<_, (NatsRequest, Json<Item>, Bytes)>::new(
+            "items.greet".to_string(),
+            greet,
+        );
+        let svc = Pipeline::new(
+            AppState,
+            NatsServiceFactory::<AppState>::create_service(&entry),
+        );
+
+        let payload = serde_json::to_vec(&Item {
+            name: "world".to_string(),
+        })
+        .unwrap();
+        let res = svc.call(mock_request(payload).await).await.unwrap();
+
+        assert_eq!(res.status(), StatusCode::OK);
+        assert_eq!(res.payload, Bytes::from_static(b"hello world"));
+    }
+
+    #[ntex::test]
+    async fn test_handler_service_extractor_error_returns_error_response() {
+        async fn expect_json(Json(_item): Json<Item>) -> NatsResponse {
+            NatsResponse::Ok()
+        }
+
+        let entry =
+            HandlerEntry::<_, (Json<Item>,)>::new("items.create".to_string(), expect_json);
+        let svc = Pipeline::new((), NatsServiceFactory::<()>::create_service(&entry));
+
+        let res = svc
+            .call(mock_request(b"not-valid-json".as_slice()).await)
+            .await
+            .unwrap();
+
+        assert_ne!(res.status(), StatusCode::OK);
+    }
+}

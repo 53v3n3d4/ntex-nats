@@ -3,6 +3,7 @@ use async_nats::header::{IntoHeaderName, IntoHeaderValue};
 use bytes::{Bytes, BytesMut};
 use ntex::http::StatusCode;
 
+#[derive(Debug)]
 pub struct NatsResponse {
     pub status: StatusCode,
     pub headers: Option<HeaderMap>,
@@ -122,15 +123,6 @@ impl From<()> for NatsResponse {
     }
 }
 
-// pub trait Responder {
-//     fn respond_to(self) -> NatsResponse;
-// }
-
-// impl<T: Into<NatsResponse>> Responder for T {
-//     fn respond_to(self) -> NatsResponse {
-//         self.into()
-//     }
-// }
 pub trait Responder<St = ()> {
     fn respond_to(self, st: &St) -> NatsResponse;
 }
@@ -152,5 +144,138 @@ where
             Ok(res) => res.respond_to(st),
             Err(err) => err.error_response(st),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::error::NatsResponseError;
+
+    use bytes::{Bytes, BytesMut};
+    use ntex::http::StatusCode;
+    use serde::{Deserialize, Serialize};
+    use std::fmt;
+
+    #[derive(Debug, PartialEq, Serialize, Deserialize)]
+    struct SampleJson {
+        id: u32,
+        label: String,
+    }
+
+    #[derive(Debug)]
+    struct DummyError(&'static str);
+
+    impl fmt::Display for DummyError {
+        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            write!(f, "{}", self.0)
+        }
+    }
+
+    impl<St> NatsResponseError<St> for DummyError {
+        fn error_response(&self, _: &St) -> NatsResponse {
+            NatsResponse::BadRequest().body(self.0)
+        }
+    }
+
+    #[test]
+    fn test_response_constructors_and_status_mut() {
+        let mut res = NatsResponse::Ok();
+        assert_eq!(res.status(), StatusCode::OK);
+        assert!(res.headers().is_none());
+        assert!(res.payload.is_empty());
+
+        *res.status_mut() = StatusCode::CREATED;
+        assert_eq!(res.status(), StatusCode::CREATED);
+
+        assert_eq!(NatsResponse::BadRequest().status(), StatusCode::BAD_REQUEST);
+        assert_eq!(
+            NatsResponse::InternalServerError().status(),
+            StatusCode::INTERNAL_SERVER_ERROR
+        );
+    }
+
+    #[test]
+    fn test_response_body_and_headers() {
+        let res = NatsResponse::Ok()
+            .header("x-trace-id", "trace-20")
+            .body("hello");
+
+        assert_eq!(res.payload, Bytes::from_static(b"hello"));
+        assert_eq!(
+            res.headers()
+                .and_then(|h| h.get("x-trace-id"))
+                .map(|v| v.as_str()),
+            Some("trace-20")
+        );
+    }
+
+    #[test]
+    fn test_response_json_valid_and_error() {
+        let input = SampleJson {
+            id: 7,
+            label: "ok".to_string(),
+        };
+        let res = NatsResponse::Ok().json(&input);
+        assert_eq!(res.status(), StatusCode::OK);
+
+        let decoded: SampleJson = serde_json::from_slice(&res.payload).unwrap();
+        assert_eq!(decoded, input);
+
+        let mut invalid_map = std::collections::BTreeMap::new();
+        invalid_map.insert((1, 2), "value");
+
+        let err_res = NatsResponse::Ok().json(&invalid_map);
+        assert_eq!(err_res.status(), StatusCode::INTERNAL_SERVER_ERROR);
+        assert!(!err_res.payload.is_empty());
+    }
+
+    #[test]
+    fn test_from_conversions() {
+        assert_eq!(
+            NatsResponse::from(Bytes::from_static(b"b")).payload,
+            Bytes::from_static(b"b")
+        );
+        assert_eq!(
+            NatsResponse::from(BytesMut::from(&b"bm"[..])).payload,
+            Bytes::from_static(b"bm")
+        );
+        assert_eq!(
+            NatsResponse::from(vec![1u8, 2, 3]).payload,
+            Bytes::from_static(&[1, 2, 3])
+        );
+        assert_eq!(
+            NatsResponse::from(&b"slice"[..]).payload,
+            Bytes::from_static(b"slice")
+        );
+        assert_eq!(
+            NatsResponse::from(String::from("str_owned")).payload,
+            Bytes::from_static(b"str_owned")
+        );
+        assert_eq!(
+            NatsResponse::from("str_static").payload,
+            Bytes::from_static(b"str_static")
+        );
+
+        let unit_res = NatsResponse::from(());
+        assert_eq!(unit_res.status(), StatusCode::OK);
+        assert!(unit_res.payload.is_empty());
+    }
+
+    #[test]
+    fn test_responder_direct_and_result() {
+        let direct = NatsResponse::Ok().body("direct").respond_to(&());
+        assert_eq!(direct.status(), StatusCode::OK);
+        assert_eq!(direct.payload, Bytes::from_static(b"direct"));
+
+        let ok_res: Result<NatsResponse, DummyError> = Ok(NatsResponse::Ok().body("ok"));
+        let responded_ok = ok_res.respond_to(&());
+        assert_eq!(responded_ok.status(), StatusCode::OK);
+        assert_eq!(responded_ok.payload, Bytes::from_static(b"ok"));
+
+        let err_res: Result<NatsResponse, DummyError> = Err(DummyError("invalid input"));
+        let responded_err = err_res.respond_to(&());
+        assert_eq!(responded_err.status(), StatusCode::BAD_REQUEST);
+        assert_eq!(responded_err.payload, Bytes::from_static(b"invalid input"));
     }
 }

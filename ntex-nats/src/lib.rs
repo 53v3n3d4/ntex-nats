@@ -6,6 +6,7 @@ mod response;
 mod scope;
 mod server;
 mod service;
+mod tests;
 mod types;
 
 pub use crate::app::App;

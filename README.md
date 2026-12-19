@@ -3,7 +3,7 @@
 <p align="left">
     <a href="https://github.com/53v3n3d4/ntex-nats/actions/workflows/ci.yml"><img src="https://github.com/53v3n3d4/ntex-nats/actions/workflows/ci.yml/badge.svg" alt="build status"></a>
     <a href="https://nats.io/download/"><img src="https://img.shields.io/badge/nats_server- 2.15.3-green" alt="nats compatibility"></a>
-    <a href="https://github.com/nats-io/nats.rs"><img src="https://img.shields.io/badge/async-nats- 0.53.0-green" alt="async-nats compatibility"></a>
+    <a href="https://github.com/nats-io/nats.rs"><img src="https://img.shields.io/badge/async--nats- 0.53.0-green" alt="async-nats compatibility"></a>
     <a href="https://rust-lang.org/"><img src="https://img.shields.io/badge/rustc- 1.98-yellow" alt="rust compatibility"></a>
     <a href="https://github.com/ntex-rs/ntex"><img src="https://img.shields.io/badge/ntex- 4.13.1-yellow" alt="ntex compatibility"></a>
 </p>
