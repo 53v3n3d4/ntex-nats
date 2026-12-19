@@ -146,12 +146,7 @@ mod tests {
 
         assert_eq!(
             *order.borrow(),
-            vec![
-                "outer_before",
-                "inner_before",
-                "inner_after",
-                "outer_after"
-            ]
+            vec!["outer_before", "inner_before", "inner_after", "outer_after"]
         );
     }
 }

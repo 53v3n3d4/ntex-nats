@@ -84,7 +84,10 @@ mod tests {
         req.message.reply = Some("_INBOX.reply.1".into());
 
         let mut headers = async_nats::HeaderMap::new();
-        headers.insert("traceparent", "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01");
+        headers.insert(
+            "traceparent",
+            "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+        );
         req.message.headers = Some(headers);
 
         req.extensions_mut().insert("user-12".to_string());
@@ -99,7 +102,10 @@ mod tests {
             extracted.message.reply.as_ref().map(|s| s.as_str()),
             Some("_INBOX.reply.1")
         );
-        assert_eq!(extracted.message.payload, Bytes::from_static(b"payload-data"));
+        assert_eq!(
+            extracted.message.payload,
+            Bytes::from_static(b"payload-data")
+        );
         assert_eq!(
             extracted
                 .message

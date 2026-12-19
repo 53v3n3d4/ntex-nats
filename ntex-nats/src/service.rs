@@ -168,11 +168,7 @@ mod tests {
         #[derive(Clone)]
         struct AppState;
 
-        async fn greet(
-            req: NatsRequest,
-            Json(item): Json<Item>,
-            bytes: Bytes,
-        ) -> NatsResponse {
+        async fn greet(req: NatsRequest, Json(item): Json<Item>, bytes: Bytes) -> NatsResponse {
             assert_eq!(req.message.subject.as_str(), "test.subject");
             assert!(!bytes.is_empty());
             NatsResponse::Ok().body(format!("hello {}", item.name))
@@ -203,8 +199,7 @@ mod tests {
             NatsResponse::Ok()
         }
 
-        let entry =
-            HandlerEntry::<_, (Json<Item>,)>::new("items.create".to_string(), expect_json);
+        let entry = HandlerEntry::<_, (Json<Item>,)>::new("items.create".to_string(), expect_json);
         let svc = Pipeline::new((), NatsServiceFactory::<()>::create_service(&entry));
 
         let res = svc

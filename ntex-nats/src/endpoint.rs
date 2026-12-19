@@ -98,7 +98,9 @@ mod tests {
 
     #[test]
     fn test_endpoint_empty_prefix_uses_trimmed_child_subject() {
-        let factories = scope::<()>("").service(leading_dot_handler).into_factories();
+        let factories = scope::<()>("")
+            .service(leading_dot_handler)
+            .into_factories();
 
         assert_eq!(factories.len(), 1);
         assert_eq!(factories[0].subject(), "users.get");
@@ -106,7 +108,9 @@ mod tests {
 
     #[test]
     fn test_endpoint_empty_child_uses_prefix_only() {
-        let factories = scope::<()>("rpc.users").service(empty_handler).into_factories();
+        let factories = scope::<()>("rpc.users")
+            .service(empty_handler)
+            .into_factories();
 
         assert_eq!(factories.len(), 1);
         assert_eq!(factories[0].subject(), "rpc.users");
@@ -176,4 +180,3 @@ mod tests {
         );
     }
 }
-
