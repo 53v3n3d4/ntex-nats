@@ -6,7 +6,7 @@ members = [
 ]
 
 [workspace.dependencies]
-ntex-nats-macros = { path = "ntex-nats-macros" }
+ntex-nats-macros = { version = "0.1.1", path = "ntex-nats-macros" }
 
 async-nats = { version = "0.53.0", default-features = false }
 ntex = "4.13.1"

@@ -2,6 +2,7 @@
 name = "ntex-nats-macros"
 version = "0.1.1"
 edition = "2024"
+description = "Procedural macros for ntex-nats"
 repository = { workspace = true }
 license = { workspace = true }
 

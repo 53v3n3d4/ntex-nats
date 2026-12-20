@@ -2,6 +2,10 @@
 name = "ntex-nats"
 version = "0.1.1"
 edition = "2024"
+description = "NATS server runner built on ntex-service and async-nats"
+readme = "../README.md"
+keywords = ["ntex", "nats", "rpc", "microservice", "async"]
+categories = ["network-programming", "asynchronous"]
 repository = { workspace = true }
 license = { workspace = true }
 
