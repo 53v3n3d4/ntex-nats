@@ -2,8 +2,8 @@
 
 <p align="left">
     <a href="https://github.com/53v3n3d4/ntex-nats/actions/workflows/ci.yml"><img src="https://github.com/53v3n3d4/ntex-nats/actions/workflows/ci.yml/badge.svg" alt="build status"></a>
-    [![crates.io](https://shields.io)](https://crates.io/crates/ntex-nats)
-    [![docs.rs](https://docs.rs)](https://docs.rs/ntex-nats)
+    <a href="https://crates.io/crates/ntex-nats"><img src="https://shields.io" alt="crates.io"></a>
+    <a href="https://docs.rs/ntex-nats"><img src="https://docs.rs" alt="docs.rs"></a>
     <a href="https://nats.io/download/"><img src="https://img.shields.io/badge/nats_server- 2.15.3-green" alt="nats compatibility"></a>
     <a href="https://github.com/nats-io/nats.rs"><img src="https://img.shields.io/badge/async--nats- 0.53.0-green" alt="async-nats compatibility"></a>
     <a href="https://rust-lang.org/"><img src="https://img.shields.io/badge/rustc- 1.98-yellow" alt="rust compatibility"></a>
